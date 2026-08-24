@@ -1,0 +1,232 @@
+@use 'reset';
+@use 'variables' as *;
+@use 'mixins' as *;
+
+html {
+  background: $bg-deep;
+  color: $text-primary;
+  font-family: $font-body;
+}
+
+body {
+  color: $text-primary;
+  font-family: $font-body;
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(
+      ellipse 60% 40% at 15% 0%,
+      rgba(139, 92, 246, 0.1),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 50% 35% at 100% 20%,
+      rgba(94, 230, 208, 0.05),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 50% 100%,
+      rgba(255, 255, 255, 0.035),
+      transparent 65%
+    );
+}
+
+// Тонкая техническая сетка поверх фона — придаёт "инженерный" вид,
+// затухает к низу страницы, чтобы не спорить с контентом.
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent 75%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.85),
+    transparent 75%
+  );
+}
+
+// Типографическая шкала -----------------------------------------------------
+h1,
+h2,
+h3 {
+  font-family: $font-display;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: $text-primary;
+}
+
+.section-title {
+  font-size: clamp(28px, 4.2vw, 44px);
+  line-height: 1.12;
+}
+
+.section-eyebrow {
+  @include eyebrow;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+
+  &::before {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: $accent;
+  }
+
+  &::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 1px;
+    background: $accent-cyan;
+    box-shadow: 0 0 8px 1px $accent-cyan-dim;
+  }
+}
+
+.section-lede {
+  font-size: clamp(15px, 1.6vw, 18px);
+  color: $text-secondary;
+  max-width: 620px;
+  margin-top: 14px;
+}
+
+p {
+  color: $text-secondary;
+}
+
+.container {
+  @include container;
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(64px, 10vw, 128px);
+}
+
+.section-head {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: clamp(40px, 6vw, 72px);
+}
+
+// Разделитель между секциями -------------------------------------------
+.divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    $border-hairline 20%,
+    $border-hairline 80%,
+    transparent
+  );
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: $accent-bright;
+    box-shadow: 0 0 12px 2px $accent-dim;
+    transform: translate(-50%, -50%);
+  }
+}
+
+// Кнопки -----------------------------------------------------------------
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 15px 32px;
+  border-radius: $radius-pill;
+  font-family: $font-body;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  transition:
+    transform $dur-fast $ease-out-quad,
+    box-shadow $dur-fast $ease-out-quad,
+    background $dur-fast;
+  will-change: transform;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, $accent-bright, $accent 85%);
+  color: #150f24;
+  box-shadow: 0 8px 24px -8px rgba(139, 92, 246, 0.55);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -8px rgba(139, 92, 246, 0.7);
+  }
+}
+
+.btn-ghost {
+  @include glass(14px);
+  color: $text-primary;
+
+  &:hover {
+    background: $glass-fill-hi;
+    transform: translateY(-2px);
+  }
+}
+
+// Reveal-on-scroll утилита (используется директивой v-reveal) --------------
+[data-reveal] {
+  opacity: 0;
+  transition:
+    opacity $dur-slow $ease-out-soft,
+    transform $dur-slow $ease-out-soft,
+    filter $dur-slow $ease-out-soft;
+  will-change: opacity, transform;
+}
+
+[data-reveal='up'] {
+  transform: translateY(28px);
+}
+[data-reveal='fade'] {
+  transform: none;
+}
+[data-reveal='scale'] {
+  transform: scale(0.94);
+}
+[data-reveal='left'] {
+  transform: translateX(-28px);
+}
+[data-reveal='right'] {
+  transform: translateX(28px);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

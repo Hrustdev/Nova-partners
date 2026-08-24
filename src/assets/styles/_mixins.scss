@@ -1,0 +1,43 @@
+@use 'variables' as *;
+
+@mixin container {
+  width: 100%;
+  max-width: $container-max;
+  margin-inline: auto;
+  padding-inline: $container-pad;
+}
+
+@mixin glass($blur: 20px, $fill: $glass-fill, $border: $glass-border) {
+  background: $fill;
+  backdrop-filter: blur($blur) saturate(140%);
+  -webkit-backdrop-filter: blur($blur) saturate(140%);
+  border: 1px solid $border;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@mixin eyebrow {
+  font-family: $font-mono;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: $accent;
+  font-weight: 500;
+}
+
+@mixin respond($bp) {
+  @if $bp == sm { @media (max-width: $bp-sm) { @content; } }
+  @if $bp == md { @media (max-width: $bp-md) { @content; } }
+  @if $bp == lg { @media (max-width: $bp-lg) { @content; } }
+}
+
+@mixin focus-ring {
+  outline: 2px solid $accent-bright;
+  outline-offset: 3px;
+}
+
+// затухание системы движения для reduce-motion
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}
